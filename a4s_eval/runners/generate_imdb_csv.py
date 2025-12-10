@@ -1,11 +1,36 @@
 import argparse
+import random
 
+import nltk
 import pandas as pd
 import stanza
 from datasets import load_dataset
+from nltk.corpus import wordnet as wn
 
 stanza.download("en")
-nlp = stanza.Pipeline("en", processors="tokenize,pos")
+nlp = stanza.Pipeline("en", processors="tokenize,pos,lemma")
+nltk.download("wordnet")
+
+
+def random_noun_synonym(word):
+    synsets = wn.synsets(word, pos=wn.NOUN)
+    lemmas = {lemma.name().replace("_", " ") for s in synsets for lemma in s.lemmas()}
+    lemmas.discard(word)
+    return random.choice(list(lemmas)) if lemmas else word
+
+
+def adjective_synonym(word):
+    """Return a random adjective synonym using WordNet (if any exist)."""
+    synsets = wn.synsets(word, pos=wn.ADJ)
+    lemmas = set()
+
+    for syn in synsets:
+        for lemma in syn.lemmas():
+            candidate = lemma.name().replace("_", " ")
+            if candidate.lower() != word.lower():
+                lemmas.add(candidate)
+
+    return random.choice(list(lemmas)) if lemmas else word
 
 
 def transform_text(text: str):
@@ -25,9 +50,9 @@ def transform_text(text: str):
     for sent in doc.sentences:
         for word in sent.words:
             if word.upos == "NOUN":
-                out.append("object")
+                out.append(random_noun_synonym(word.text))
             elif word.upos == "ADJ":
-                out.append("descriptive")
+                out.append(adjective_synonym(word.text))
             else:
                 out.append(word.text)
 
@@ -53,6 +78,7 @@ def generate_csv(limit, output):
 
     print("Processing IMDB samples...")
     for i, sample in enumerate(imdb["train"]):
+        print(f"Processing IMDB sample {i+1}/{limit}...")
         if i >= limit:
             break
 

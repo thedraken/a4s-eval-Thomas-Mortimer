@@ -9,6 +9,7 @@ source = { editable = "." }
 dependencies = [
     { name = "celery", extra = ["redis"] },
     { name = "fastapi", extra = ["standard"] },
+    { name = "nltk" },
     { name = "numpy" },
     { name = "ollama" },
     { name = "onnx" },
@@ -53,6 +54,7 @@ test = [
 requires-dist = [
     { name = "celery", extras = ["redis"], specifier = ">=5.5.3" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.115.12" },
+    { name = "nltk" },
     { name = "numpy", specifier = ">=2.3.0" },
     { name = "ollama", specifier = ">=0.6.0" },
     { name = "onnx", specifier = ">=1.17.0,<2" },

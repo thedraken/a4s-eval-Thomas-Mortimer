@@ -27,7 +27,8 @@ dependencies = [
     "textattack",
     "tensorflow-datasets",
     "stanza",
-    "sentence_transformers==5.1.2"
+    "sentence_transformers==5.1.2",
+    "nltk",
 ]
 
 [dependency-groups]
